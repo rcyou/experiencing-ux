@@ -4,23 +4,33 @@ import Logo from "./Logo.astro";
 const links = [
 	{ href: "https://newsletter.experiencingux.org/", label: "Newsletter" },
 	{ href: "https://www.linkedin.com/groups/8410176/", label: "LinkedIn" },
+	{ href: "https://forms.gle/mx5VQ1qc5sxyXLFu9", label: "Join Slack" },
 ];
 ---
 
-<header class="w-full border-b border-slate-200/60">
+<header class="relative w-full border-b border-slate-200/60">
 	<div class="max-w-4xl mx-auto flex items-center justify-between gap-3 px-4 py-3">
 		<a href="/" aria-label="Experiencing UX home" class="shrink-0 rounded-sm">
 			<Logo class="h-7 w-auto sm:h-8" decorative />
 		</a>
 
-		<nav aria-label="Primary">
-			<ul class="flex items-center gap-4 sm:gap-6">
-				{links.map((link) => (
-					<li>
-						<a href={link.href} target="_blank" rel="noopener noreferrer" class="nav-link group">
+		<nav aria-label="Primary" class="group" data-nav>
+			<button type="button" class="menu-toggle sm:hidden" aria-expanded="false" aria-controls="primary-menu" data-nav-toggle>
+				<span class="menu-icon" aria-hidden="true">
+					<span class="menu-icon-bar"></span>
+					<span class="menu-icon-bar"></span>
+					<span class="menu-icon-bar"></span>
+				</span>
+				<span>Menu</span>
+			</button>
+
+			<ul id="primary-menu" class="nav-menu">
+				{links.map((link, i) => (
+					<li class="nav-menu-item" style={`--i: ${i}`}>
+						<a href={link.href} target="_blank" rel="noopener noreferrer" class="nav-link group/link">
 							<span class="nav-link-text">{link.label}</span>
 							<span class="sr-only">(opens in a new tab)</span>
-							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="size-3 shrink-0 -rotate-45 transition duration-200 ease-in-out group-hover:rotate-0 group-focus:rotate-0" aria-hidden="true">
+							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="size-3 shrink-0 -rotate-45 transition duration-200 ease-in-out group-hover/link:rotate-0 group-focus/link:rotate-0" aria-hidden="true">
 								<path d="M13.5 19.5L21 12L13.5 4.5M21 12H3" />
 							</svg>
 						</a>
@@ -30,3 +40,40 @@ const links = [
 		</nav>
 	</div>
 </header>
+
+<script>
+	const nav = document.querySelector<HTMLElement>("[data-nav]");
+	const toggle = nav?.querySelector<HTMLButtonElement>("[data-nav-toggle]");
+
+	if (nav && toggle) {
+		const setOpen = (open: boolean) => {
+			toggle.setAttribute("aria-expanded", String(open));
+			nav.toggleAttribute("data-open", open);
+		};
+
+		toggle.addEventListener("click", () => {
+			setOpen(toggle.getAttribute("aria-expanded") !== "true");
+		});
+
+		// Escape closes the menu and returns focus to the toggle
+		document.addEventListener("keydown", (event) => {
+			if (event.key === "Escape" && nav.hasAttribute("data-open")) {
+				setOpen(false);
+				toggle.focus();
+			}
+		});
+
+		// Close when clicking or tabbing outside the nav
+		document.addEventListener("click", (event) => {
+			if (!nav.contains(event.target as Node)) setOpen(false);
+		});
+		nav.addEventListener("focusout", (event) => {
+			if (event.relatedTarget && !nav.contains(event.relatedTarget as Node)) setOpen(false);
+		});
+
+		// Reset when the inline nav takes over at the sm breakpoint
+		window.matchMedia("(min-width: 40rem)").addEventListener("change", (event) => {
+			if (event.matches) setOpen(false);
+		});
+	}
+</script>
